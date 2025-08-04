@@ -17,16 +17,32 @@ package com.embabel.template;
 
 import com.embabel.agent.config.annotation.EnableAgentShell;
 import com.embabel.agent.config.annotation.EnableAgents;
-import com.embabel.agent.config.annotation.LoggingThemes;
+import com.embabel.common.util.WinUtils;
+import com.embabel.template.aop.AgentReflectionHints;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
+import org.springframework.context.annotation.ImportRuntimeHints;
 
 
 @SpringBootApplication
 @EnableAgentShell
-@EnableAgents(loggingTheme = LoggingThemes.STAR_WARS)
-class ProjectNameApplication {
+@EnableAgents(localModels = {com.embabel.agent.config.annotation.LocalModels.OLLAMA}
+        //, loggingTheme = LoggingThemes.STAR_WARS
+)
+@ImportRuntimeHints(AgentReflectionHints.class)
+public class ProjectNameApplication {
+
+    static {
+        if (WinUtils.IS_OS_WINDOWS()) {
+            // Set console to UTF-8 on Windows and optimize font for Unicode display
+            // This is necessary to display non-ASCII characters correctly
+            WinUtils.CHCP_TO_UTF8();
+            WinUtils.SETUP_OPTIMAL_CONSOLE();
+        }
+    }
+
     public static void main(String[] args) {
         SpringApplication.run(ProjectNameApplication.class, args);
     }
+
 }

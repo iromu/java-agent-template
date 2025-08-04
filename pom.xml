@@ -52,9 +52,77 @@
             <plugin>
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.graalvm.buildtools</groupId>
+                <artifactId>native-maven-plugin</artifactId>
             </plugin>
         </plugins>
     </build>
+
+    <profiles>
+        <profile>
+            <id>native</id>
+            <build>
+                <pluginManagement>
+                    <plugins>
+                        <!-- Avoid a clash between Spring Boot repackaging and native-maven-plugin -->
+                        <plugin>
+                            <groupId>org.springframework.boot</groupId>
+                            <artifactId>spring-boot-maven-plugin</artifactId>
+                            <executions>
+                                <execution>
+                                    <goals>
+                                        <goal>build-info</goal>
+                                    </goals>
+                                </execution>
+                            </executions>
+                            <configuration>
+                                <classifier>exec</classifier>
+                            </configuration>
+                        </plugin>
+                        <plugin>
+                            <groupId>org.graalvm.buildtools</groupId>
+                            <artifactId>native-maven-plugin</artifactId>
+                            <configuration>
+
+                                <metadataRepository>
+                                    <enabled>true</enabled>
+                                </metadataRepository>
+                                <skipNativeTests>true</skipNativeTests>
+                                <buildArgs>
+                                    <buildArg>--verbose</buildArg>
+                                    <buildArg>-Ob</buildArg>
+                                    <buildArg>-J-Xmx6G</buildArg>
+                                    <buildArg>-H:+UnlockExperimentalVMOptions</buildArg>
+                                    <buildArg>-R:MaxHeapSize=64m</buildArg>
+<!--                                    <buildArg>-H:IncludeResources='.*\.so$'</buildArg>-->
+<!--                                    <buildArg>-H:IncludeResources='.*\.keys$'</buildArg>-->
+                                    <buildArg>-H:Log=registerResource:1</buildArg>
+                                </buildArgs>
+                            </configuration>
+                            <executions>
+                                <execution>
+                                    <id>build-image</id>
+                                    <goals>
+                                        <goal>compile-no-fork</goal>
+                                    </goals>
+                                    <phase>package</phase>
+                                </execution>
+                            </executions>
+                        </plugin>
+                    </plugins>
+                </pluginManagement>
+            </build>
+        </profile>
+    </profiles>
 
     <repositories>
         <repository>

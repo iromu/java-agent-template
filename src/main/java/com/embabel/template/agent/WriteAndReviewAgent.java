@@ -54,8 +54,6 @@ abstract class Personas {
     );
 }
 
-record Story(String text) {}
-
 record ReviewedStory(
         Story story,
         String review,
@@ -92,7 +90,7 @@ record ReviewedStory(
 
 @Agent(description = "Generate a story based on user input and review it")
 @Profile("!test")
-class WriteAndReviewAgent {
+public class WriteAndReviewAgent {
 
     private final int storyWordCount;
     private final int reviewWordCount;
@@ -107,7 +105,7 @@ class WriteAndReviewAgent {
 
     @AchievesGoal(description="The story has been crafted and reviewed by a book reviewer")
     @Action
-    ReviewedStory reviewStory(UserInput userInput, Story story, OperationContext context) {
+    public ReviewedStory reviewStory(UserInput userInput, Story story, OperationContext context) {
         String review = context.promptRunner()
                 .withLlm(LlmOptions.fromCriteria(AutoModelSelectionCriteria.INSTANCE))
                 .withPromptContributor(Personas.REVIEWER)
@@ -136,7 +134,7 @@ class WriteAndReviewAgent {
     }
 
     @Action
-    Story craftStory(UserInput userInput) {
+    public Story craftStory(UserInput userInput) {
         return PromptRunner.usingLlm(
                  LlmOptions.fromCriteria(AutoModelSelectionCriteria.INSTANCE)
                         .withTemperature(0.9) // Higher temperature for more creative output
